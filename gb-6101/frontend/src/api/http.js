@@ -1,11 +1,12 @@
 import { clearSession, session } from "../stores/session.js";
 
-export async function request(path, {method = "GET", data, raw = false, signal} = {}) {
+export async function request(path, {method = "GET", data, raw = false, signal, query} = {}) {
   const headers = new Headers();
   const current = session();
   if (current) headers.set("Authorization", `Bearer ${current.token}`);
   if (data !== undefined) headers.set("Content-Type", "application/json");
-  const response = await fetch(`/api${path}`, {method, headers, signal, body: JSON.stringify(data)});
+  const suffix = query ? `?${new URLSearchParams(Object.entries(query).filter(([, v]) => v != null && v !== ""))}` : "";
+  const response = await fetch(`/api${path}${suffix}`, {method, headers, signal, body: JSON.stringify(data)});
   if (response.ok) return raw ? response : response.json();
   const error = await response.json().catch(() => ({}));
   if (response.status === 401 && current) {

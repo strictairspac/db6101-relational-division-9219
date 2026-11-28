@@ -12,4 +12,8 @@ export const api = {
   submitReview: (id, data) => request(`/runs/${id}/review`, {method: "POST", data}),
   export: id => request(`/runs/${id}/export`, {raw: true}),
   audit: () => request("/audit", {signal: AbortSignal.timeout(5000)}),
+  drHandovers: () => request("/dr/handovers"),
+  drRecords: (query) => request("/dr/records", {query, signal: AbortSignal.timeout(5000)}),
+  drConflicts: () => request("/dr/conflicts"),
+  drIngest: data => request("/dr/ingest", {method: "POST", data}),
 };
